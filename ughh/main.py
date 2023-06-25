@@ -102,30 +102,35 @@ def download_and_invert_avatar(url, headers, isCalmNamed):
         print(f'Inverted avatar saved to {inverted_avatar_path}.')
     return avatar_ext
 
-def check_last_sentiment(headers, server_url, user_id, margin):
-    toots_url = f'https://{server_url}/api/v1/accounts/{user_id}/statuses?limit=1'
+def check_last_sentiment(headers, server_url, user_id, margin, limit):
+    toots_url = f'https://{server_url}/api/v1/accounts/{user_id}/statuses?limit={limit}'
     toots = requests.get(toots_url, headers=headers)
     if toots.status_code != 200:
         print('Something went wrong with toots.')
         print(toots.text)
         sys.exit(1)
     toots = json.loads(toots.text)
+    sentiments = []
     for toot in toots:
-        toot_text = bs4.BeautifulSoup(toot['content'], 'html.parser').get_text()
+        toot_content = toot['reblog']['content'] if toot['content'] == '' else toot['content']
+        toot_text = bs4.BeautifulSoup(toot_content, 'html.parser').get_text(separator=' ').strip()
         print(f'[{toot["created_at"]}] {toot_text}')
         analyzer = SentimentIntensityAnalyzer()
         sentiment = analyzer.polarity_scores(toot_text)
         print(f'Sentiment: {sentiment["compound"]}')
-        if (sentiment["compound"] > margin):
-            print('Calm.')
-            return True
-        if (sentiment["compound"] < -margin):
-            print('Not calm.')
-            return False
-        print('Neutral assume calm.')
-        return True # assume calm
+        sentiments.append(sentiment["compound"])
+    sentiments = sum(sentiments) / len(sentiments)
+    print(f'Average sentiment: {sentiments}')
+    if (sentiments > margin):
+        print('Calm.')
+        return True
+    if (sentiments < -margin):
+        print('Not calm.')
+        return False
+    print('Neutral assume calm.')
+    return True # assume calm
 
-def update_profile(headers, server_url, user_id, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed, isCalmStatus, sameAvatarAsLast=False):
+def update_profile(headers, server_url, user_id, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed, isCalmStatus):
     upate_url = f'https://{server_url}/api/v1/accounts/update_credentials'
     update_data = {}
     update_files = {}
@@ -156,8 +161,8 @@ def update_profile(headers, server_url, user_id, display_name, avatar_ext, posit
         print('Updated profile.')
     print('Nothing to do.')
 
-def routine(headers, server_url, user_id, margin, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed):
-    isCalmStatus = check_last_sentiment(headers, server_url, user_id, margin)
+def routine(headers, server_url, user_id, margin, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed, limit):
+    isCalmStatus = check_last_sentiment(headers, server_url, user_id, margin, limit)
     update_profile(headers, server_url, user_id, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed, isCalmStatus)
 
 def call_at_interval(period, callback, args):
@@ -187,6 +192,10 @@ def main():
     if os.environ.get('INTERVAL') is not None:
         interval = float(os.environ['INTERVAL'])
 
+    limit = 3 # default check against 3 latest toots
+    if os.environ.get('LIMIT') is not None:
+        limit = int(os.environ['LIMIT'])
+
     if os.environ.get('ACCESS_TOKEN') is None:
         server_url, token = read_token_file()
     else:
@@ -208,7 +217,7 @@ def main():
         display_name = display_name.replace(negative_suffix, '')
     display_name = display_name.strip()
 
-    setInterval(interval, routine, headers, server_url, user_id, margin, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed)
+    setInterval(interval, routine, headers, server_url, user_id, margin, display_name, avatar_ext, positive_suffix, negative_suffix, isCalmNamed, limit)
 
     print('Done.')
 

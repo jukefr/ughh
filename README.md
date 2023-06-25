@@ -43,6 +43,9 @@ INTERVAL=(60*5)/200 # how many seconds to wait after each time we check the late
 MARGIN=0.2 # how much is considered the "margin of error" for the sensitivity of the sentiment detection
 # -1 is negative maximum and +1 is positive maximum so with 0.2 anything that is between -0.2 and 0.2 is considered "calm"
 
+LIMIT=3 # the number of latest toots that are used to average your current sentiment
+# just gets the sentiment for 3 latest toots then divides it by 3 for the average
+
 NEGATIVE_SUFFIX="(not calm)" # what text will be added after your display name when posting negatively
 
 POSITIVE_SUFFIX="(calm)" # what text will be added after your display name when posting positively
@@ -57,7 +60,7 @@ $ CLIENT_ID=abc... CLIENT_SECRET=abc... SERVER_URL=subdomain.domain.tld python -
 $ python -m ughh.main
 
 # with custom settings
-$ INTERVAL=10 MARGIN=0.4 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
+$ INTERVAL=10 MARGIN=0.4 LIMIT=1 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
 
 # you can directly pass ACCESS_TOKEN and SERVER_URL to bypass the need for a .token file
 $ ACCESS_TOKEN=abc... SERVER_URL=subdomain.domain.tld python -m ughh.main
@@ -135,7 +138,7 @@ $ CLIENT_ID=abc... CLIENT_SECRET=abc... SERVER_URL=subdomain.domain.tld python -
 $ python -m ughh.main
 
 # with custom settings
-$ INTERVAL=10 MARGIN=0.4 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
+$ INTERVAL=10 MARGIN=0.4 LIMIT=1 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
 
 # you can directly pass ACCESS_TOKEN and SERVER_URL to bypass the need for a .token file
 $ ACCESS_TOKEN=abc... SERVER_URL=subdomain.domain.tld python -m ughh.main
