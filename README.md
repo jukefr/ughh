@@ -11,7 +11,7 @@ so its not ready for any kinds of actual production/serious usage and whatnot
 2. it will then run sentiment analysis on it and depending on how negative or positive it is will try to figure out
 if you are currently calm or not calm (within a configurable margin of error that defaults to -0.2 to 0.2 that you can configure
 in which case it just assumes you are calm)
-3. 
+3. then depending on what the sentiment is
    1. if you are calm your name get updated with whatever suffix you set it to (defaults to `(calm)`)
    2. if you are not calm name gets updated with whatever suffix you set it to (defaults to `(not calm)`)
 and your profile picture is set to inverted colors
