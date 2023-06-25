@@ -187,7 +187,12 @@ def main():
     if os.environ.get('INTERVAL') is not None:
         interval = float(os.environ['INTERVAL'])
 
-    server_url, token = read_token_file()
+    if os.environ.get('ACCESS_TOKEN') is None:
+        server_url, token = read_token_file()
+    else:
+        server_url = os.environ['SERVER_URL']
+        token = os.environ['ACCESS_TOKEN']
+
 
     headers = {'Authorization': f'Bearer {token}'}
 

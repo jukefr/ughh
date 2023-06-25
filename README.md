@@ -3,7 +3,9 @@ set a specific name suffix and invert your profile picture colors depending on i
 
 ## warning
 this is a quick prototype/script thing i wrote for myself in a couple of hours
+
 so its not ready for any kinds of actual production/serious usage and whatnot
+
 **(dont use for now if you dont understand what is going on in there)**
 
 ## what its it
@@ -32,6 +34,8 @@ CLIENT_ID=abc... # see setup part of readme
 CLIENT_SECRET=abc... # see setup of readme
 SERVER_URL=domain.tld # do not pass https or a trailing slash
 
+ACCESS_TOKEN=abc... # can be used in conjuction with SERVER_URL to bypass .token file (see setup for info on .token file)
+
 INTERVAL=(60*5)/200 # how many seconds to wait after each time we check the latest toot
 # the default is low to make it "snappy" but if you have a slow connection maybe not the best idea
 # the maximum allowed is 300 requests per 5 minutes so here 200 was used in the formula for a bit of margin
@@ -54,14 +58,20 @@ $ python -m ughh.main
 
 # with custom settings
 $ INTERVAL=10 MARGIN=0.4 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
+
+# you can directly pass ACCESS_TOKEN and SERVER_URL to bypass the need for a .token file
+$ ACCESS_TOKEN=abc... SERVER_URL=subdomain.domain.tld python -m ughh.main
 ```
 
 ## setup
 
 ### mastodon application
 the first thing you want to do is create a mastodon application i'm not sure if these are
+
 admin specific or if anybody can create them
+
 it is in your profile settings then development
+
 the only permissions it requires are:
 - read:accounts
 - read:statuses
@@ -70,10 +80,12 @@ the only permissions it requires are:
 this is to be able to read the toots and update the display name and avatar
 
 you will need to write down the **client key** and **client secret** if you want to do auto setup
+
 (you can also grab the **access token** if you want to just manually create the config file)
 
 ### installing
 this app runs on python so make sure you have that installed
+
 then ideally i will publish a package to pip but for now you have to clone everything locally so
 
 ```bash
@@ -124,6 +136,9 @@ $ python -m ughh.main
 
 # with custom settings
 $ INTERVAL=10 MARGIN=0.4 NEGATIVE_SUFFIX=">:{" POSITIVE_SUFFIX=":}" python -m ughh.main
+
+# you can directly pass ACCESS_TOKEN and SERVER_URL to bypass the need for a .token file
+$ ACCESS_TOKEN=abc... SERVER_URL=subdomain.domain.tld python -m ughh.main
 ```
 
 *lawsuit liability disclaimer: there is a slight possibility of crunching overtime of lossy image format avatars if restarting the service often*
