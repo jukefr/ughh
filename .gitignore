@@ -1,0 +1,4 @@
+.token
+avatar.*
+avatar_inverted.*
+**/__pycache__
